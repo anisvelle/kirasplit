@@ -98,7 +98,7 @@
                     Detected: MYR
                 </span>
 
-                <button type="button" onclick="openApiKeyModal()" title="Gemini API Key Settings"
+                <button type="button" onclick="openApiKeyModal()" title="Optional Gemini API Key Fallback"
                     class="w-8 h-8 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-navy-900 flex items-center justify-center shadow-sm transition">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
@@ -470,10 +470,10 @@
                         <h2 class="text-base sm:text-lg font-extrabold text-navy-900">Split With</h2>
                         <p class="text-xs text-slate-500 mt-0.5">Tap any animal avatar to switch its cute animal!</p>
                     </div>
-                    <span id="peopleCountBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-navy-900 text-xs font-extrabold">3 friends</span>
+                    <span id="peopleCountBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-navy-900 text-xs font-extrabold">1 person</span>
                 </div>
 
-                <!-- Horizontal Avatar Strip with top/side padding so delete X never clips -->
+                <!-- Wrapping Avatar Strip with top/side padding so delete X never clips -->
                 <div id="peopleStrip" class="flex flex-wrap items-start gap-3 pt-3 pb-2 px-1.5"></div>
 
                 <!-- Add Friend Form -->
@@ -627,15 +627,15 @@
         </div>
     </div>
 
-    <!-- Gemini API Key Modal for Live Hosting -->
+    <!-- Gemini API Key Modal (Optional Fallback) -->
     <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-navy-950/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h3 class="text-lg font-extrabold text-navy-900">Gemini API Key</h3>
+                <h3 class="text-lg font-extrabold text-navy-900">Gemini API Key (Fallback)</h3>
                 <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-navy-900 text-sm font-bold">✕</button>
             </div>
             <p class="text-xs sm:text-sm text-slate-500">
-                Required when hosting KiraSplit publicly (such as GitHub + Cloudflare Pages). Your key stays saved in this browser's <code class="text-navy-900 font-semibold">localStorage</code>.
+                Scanning already uses your Cloudflare Worker (<code class="text-navy-900 font-semibold">kirasplit.hanishasmira.workers.dev</code>) automatically for all visitors. Optionally save a personal key in <code class="text-navy-900 font-semibold">localStorage</code> for direct fallback.
             </p>
             <div>
                 <label for="geminiApiKeyInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">API Key</label>
@@ -1333,8 +1333,10 @@
         }
 
         // ==========================================
-        // 4. GEMINI AI RECEIPT SCANNER (MULTI-RECEIPT)
+        // 4. GEMINI AI RECEIPT SCANNER (WORKER PROXY + FALLBACK)
         // ==========================================
+
+        const WORKER_PROXY_URL = 'https://kirasplit.hanishasmira.workers.dev';
 
         async function scanAllPendingReceipts() {
             const pending = state.receipts.filter(r => (r.status === 'pending' || r.status === 'error') && !r.isSample);
@@ -1449,8 +1451,11 @@ CRITICAL PARSING RULES:
                 }
             };
 
-            const apiKey = getGeminiApiKey();
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const fallbackApiKey = getGeminiApiKey();
+            const endpointUrl = WORKER_PROXY_URL
+                ? WORKER_PROXY_URL
+                : `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(fallbackApiKey)}`;
+
             const retryDelaysMs = [1000, 2000, 4000, 8000];
             let lastError = null;
 
@@ -1459,7 +1464,7 @@ CRITICAL PARSING RULES:
 
                 for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
                     try {
-                        const response = await fetch(apiUrl, {
+                        const response = await fetch(endpointUrl, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify(payload)
@@ -2191,7 +2196,8 @@ CRITICAL PARSING RULES:
             let sub = 'Scan one or more receipts, or try a sample bill';
             if (itemCount > 0) {
                 const rcptLabel = rcptCount > 1 ? `${rcptCount} receipts • ` : (state.merchantName ? `${state.merchantName} • ` : '');
-                sub = `${rcptLabel}${itemCount} ${itemCount === 1 ? 'item' : 'items'} • ${state.people.length} friends`;
+                const peopleLabel = `${state.people.length} ${state.people.length === 1 ? 'person' : 'friends'}`;
+                sub = `${rcptLabel}${itemCount} ${itemCount === 1 ? 'item' : 'items'} • ${peopleLabel}`;
             }
             document.getElementById('heroSubtitle').textContent = sub;
         }
@@ -2340,7 +2346,7 @@ CRITICAL PARSING RULES:
         }
 
         function renderStep2() {
-            document.getElementById('peopleCountBadge').textContent = `${state.people.length} ${state.people.length === 1 ? 'friend' : 'friends'}`;
+            document.getElementById('peopleCountBadge').textContent = `${state.people.length} ${state.people.length === 1 ? 'person' : 'friends'}`;
 
             // Render Split With Animal Avatar Strip
             const strip = document.getElementById('peopleStrip');
@@ -2599,7 +2605,7 @@ CRITICAL PARSING RULES:
         }
 
         // ==========================================
-        // 10. RESET MODAL & INITIALIZATION
+        // 10. API KEY FALLBACK, RESET & INIT
         // ==========================================
 
         const API_KEY_STORAGE_KEY = 'kirasplit_gemini_api_key';
@@ -2626,10 +2632,10 @@ CRITICAL PARSING RULES:
             try {
                 if (val) {
                     localStorage.setItem(API_KEY_STORAGE_KEY, val);
-                    showToast('Gemini API key saved');
+                    showToast('Fallback API key saved');
                 } else {
                     localStorage.removeItem(API_KEY_STORAGE_KEY);
-                    showToast('Gemini API key cleared');
+                    showToast('Fallback API key cleared');
                 }
             } catch (e) {
                 showToast('Could not save API key in browser storage');
@@ -2642,7 +2648,7 @@ CRITICAL PARSING RULES:
             try {
                 localStorage.removeItem(API_KEY_STORAGE_KEY);
             } catch (e) {}
-            showToast('Gemini API key cleared');
+            showToast('Fallback API key cleared');
         }
 
         function openResetModal() {
