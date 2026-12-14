@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1B2138">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="KiraSplit">
     <title>KiraSplit — AI Receipt Splitter</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23EBF2FD' stroke='%23B9D2FA' stroke-width='4'/%3E%3Cpath d='M32 23V43M32 24C26 16 14 17 15 26C16 32 25 32 30 32M30 32C22 33 17 40 21 46C25 51 31 44 32 41M32 24C38 16 50 17 49 26C48 32 39 32 34 32M34 32C42 33 47 40 43 46C39 51 33 44 32 41' fill='none' stroke='%232563EB' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -59,6 +62,15 @@
         input[type="number"] {
             -moz-appearance: textfield;
         }
+        /* Phones: 16px inputs stop iPhone auto-zoom */
+        @media (max-width: 640px) {
+            input[type="text"], input[type="number"], input[type="date"],
+            input[type="password"], select { font-size: 16px !important; }
+        }
+        body { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+        button { touch-action: manipulation; }
+        .camera-only { display: none; }
+        @media (pointer: coarse) { .camera-only { display: flex; } }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -74,7 +86,7 @@
         <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
             <!-- Brand -->
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-[#EBF2FD] border-2 border-[#B9D2FA] text-[#2563EB] flex items-center justify-center shadow-sm shrink-0">
+                <div class="max-[359px]:hidden w-10 h-10 rounded-2xl bg-[#EBF2FD] border-2 border-[#B9D2FA] text-[#2563EB] flex items-center justify-center shadow-sm shrink-0">
                     <svg class="w-6 h-6" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M32 22V44"/>
                         <path d="M32 23C25.5 15 13 16.5 14 26C15 32.5 24.5 32.5 30 32.5"/>
@@ -94,7 +106,7 @@
 
             <!-- Right Controls: Currency + Step Fraction + Reset -->
             <div class="flex items-center gap-2 shrink-0">
-                <span id="detectedCurrencyBadge" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                <span id="detectedCurrencyBadge" class="hidden md:inline-flex max-md:!hidden items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
                     Detected: MYR
                 </span>
 
@@ -106,7 +118,7 @@
                 </button>
 
                 <select id="currencySelect" onchange="onCurrencyChange(this.value)" aria-label="Currency"
-                    class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-navy-900/20 cursor-pointer">
+                    class="w-28 sm:w-auto px-2 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-navy-900/20 cursor-pointer">
                     <option value="MYR">MYR (RM)</option>
                     <option value="SGD">SGD (S$)</option>
                     <option value="USD">USD ($)</option>
@@ -133,7 +145,7 @@
                     <option value="DKK">DKK (kr)</option>
                 </select>
 
-                <span id="stepFractionPill" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-navy-900 shadow-sm tabular-nums">1/3</span>
+                <span id="stepFractionPill" class="hidden sm:inline-block px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-navy-900 shadow-sm tabular-nums">1/3</span>
 
                 <button type="button" onclick="openResetModal()" title="Clear all receipts"
                     class="w-8 h-8 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-500 hover:text-rose-600 flex items-center justify-center shadow-sm transition">
@@ -214,9 +226,16 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
                     </div>
-                    <p class="text-sm font-bold text-navy-900">Tap to snap or drop one or more receipt photos</p>
+                    <p class="text-sm font-bold text-navy-900">Choose or drop receipt photos</p>
                     <p class="text-xs text-slate-400 mt-1">Supports multiple bills • Auto-compressed for fast mobile scans</p>
                 </div>
+
+                <!-- Camera (phones and tablets) -->
+                <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)">
+                <button type="button" onclick="document.getElementById('cameraInput').click()"
+                    class="camera-only mt-3 w-full items-center justify-center gap-2 py-3 rounded-2xl bg-navy-900 text-white text-sm font-extrabold shadow-sm">
+                    📷 Take a photo
+                </button>
 
                 <!-- Multi-Receipt Queue & Scan Actions -->
                 <div id="receiptsQueueContainer" class="hidden mt-4 space-y-3">
@@ -479,7 +498,7 @@
                 <!-- Add Friend Form -->
                 <form onsubmit="addPerson(event)" class="mt-3 flex items-center gap-2">
                     <input type="text" id="newPersonName" placeholder="Add friend's name"
-                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-900/20">
+                        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-900/20">
                     <button type="submit"
                         class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition shrink-0">
                         + Add
@@ -631,15 +650,15 @@
     <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-navy-950/50 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
             <div class="flex items-center justify-between gap-2">
-                <h3 class="text-lg font-extrabold text-navy-900">Gemini API Key (Fallback)</h3>
+                <h3 class="text-lg font-extrabold text-navy-900">Your Own Gemini Key (Optional)</h3>
                 <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-navy-900 text-sm font-bold">✕</button>
             </div>
             <p class="text-xs sm:text-sm text-slate-500">
-                Scanning already uses your Cloudflare Worker (<code class="text-navy-900 font-semibold">holy-fire-cd17kirasplit-api.hanishasmira.workers.dev</code>) automatically for all visitors. Optionally save a personal key in <code class="text-navy-900 font-semibold">localStorage</code> for direct fallback.
+                Scanning already works for everyone through the app's server. Only add a key here if you want this device to call Google directly with your own key.
             </p>
             <div>
                 <label for="geminiApiKeyInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">API Key</label>
-                <input type="password" id="geminiApiKeyInput" placeholder="AIza..."
+                <input type="password" id="geminiApiKeyInput" placeholder="AQ...."
                     class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-900/20">
             </div>
             <div class="flex items-center gap-2.5 pt-1">
@@ -1295,16 +1314,16 @@
                     : (rcpt.sizeKB ? `${rcpt.sizeKB} KB` : 'Sample receipt');
 
                 return `
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap items-center gap-3">
                         ${thumbHtml}
-                        <div class="flex-1 min-w-0">
+                        <div class="flex-1 min-w-[9rem]">
                             <div class="flex items-center gap-1.5 flex-wrap">
                                 <p class="text-xs sm:text-sm font-extrabold text-navy-900 truncate">${escapeHtml(displayTitle)}</p>
                                 ${statusPill}
                             </div>
                             <p class="text-[11px] font-semibold text-slate-500 mt-0.5 truncate">${escapeHtml(metaLine)}</p>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="ml-auto flex items-center gap-1.5 shrink-0">
                             ${!rcpt.isSample && rcpt.status !== 'scanning' ? `
                                 <button type="button" onclick="scanSingleReceipt('${rcpt.id}')"
                                     class="px-2.5 py-1.5 rounded-xl bg-white hover:bg-navy-900 hover:text-white text-navy-900 border border-slate-200 text-[11px] font-bold transition">
@@ -1336,7 +1355,7 @@
         // 4. GEMINI AI RECEIPT SCANNER (WORKER PROXY + FALLBACK)
         // ==========================================
 
-        const WORKER_PROXY_URL = 'https://holy-fire-cd17kirasplit-api.hanishasmira.workers.dev';
+        const WORKER_PROXY_URL = '/api/scan';
 
         async function scanAllPendingReceipts() {
             const pending = state.receipts.filter(r => (r.status === 'pending' || r.status === 'error') && !r.isSample);
@@ -1451,57 +1470,8 @@ CRITICAL PARSING RULES:
                 }
             };
 
-            const fallbackApiKey = getGeminiApiKey();
-            const endpointUrl = WORKER_PROXY_URL
-                ? WORKER_PROXY_URL
-                : `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(fallbackApiKey)}`;
-
-            const retryDelaysMs = [1000, 2000, 4000, 8000];
-            let lastError = null;
-
             try {
-                let resultJson = null;
-
-                for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
-                    try {
-                        const response = await fetch(endpointUrl, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (!response.ok) {
-                            const errBody = await response.text();
-                            const isRetryable = response.status === 429 || response.status >= 500;
-                            lastError = new Error(`API ${response.status}: ${errBody.slice(0, 160)}`);
-                            if (isRetryable && attempt < retryDelaysMs.length) {
-                                await new Promise(resolve => setTimeout(resolve, retryDelaysMs[attempt]));
-                                continue;
-                            }
-                            throw lastError;
-                        }
-
-                        const data = await response.json();
-                        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-                        if (!text) {
-                            throw new Error("Empty response returned by AI scanner.");
-                        }
-                        resultJson = JSON.parse(text);
-                        break;
-                    } catch (fetchErr) {
-                        lastError = fetchErr;
-                        const isNetworkErr = fetchErr instanceof TypeError;
-                        if (isNetworkErr && attempt < retryDelaysMs.length) {
-                            await new Promise(resolve => setTimeout(resolve, retryDelaysMs[attempt]));
-                            continue;
-                        }
-                        throw fetchErr;
-                    }
-                }
-
-                if (!resultJson) {
-                    throw lastError || new Error("Unable to parse receipt.");
-                }
+                const resultJson = await requestScan(payload);
 
                 applyExtractedReceipt(resultJson, rcpt.id);
                 if (!isBatchCall) {
@@ -1515,6 +1485,46 @@ CRITICAL PARSING RULES:
                 showScanError(err.message || "Could not scan the image. You can retry or add items manually below.");
                 renderReceiptsQueue();
                 return false;
+            }
+        }
+
+        // Uses your own saved key if there is one, otherwise the Worker.
+        async function requestScan(payload) {
+            const ownKey = getGeminiApiKey();
+            const url = ownKey
+                ? 'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'
+                : WORKER_PROXY_URL;
+            const headers = { 'Content-Type': 'application/json' };
+            if (ownKey) headers['x-goog-api-key'] = ownKey;
+
+            for (let attempt = 0; ; attempt++) {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 100000);
+                let response, data;
+                try {
+                    response = await fetch(url, {
+                        method: 'POST', headers, body: JSON.stringify(payload), signal: controller.signal
+                    });
+                    data = await response.json().catch(() => null);
+                } catch (e) {
+                    if (e.name === 'AbortError') throw new Error('The scan took too long. Please try again.');
+                    if (attempt < 2) { await new Promise(r => setTimeout(r, 1500)); continue; }
+                    throw new Error('Cannot reach the scanner. Check your internet connection.');
+                } finally {
+                    clearTimeout(timer);
+                }
+
+                if (response.ok) {
+                    const parts = data?.candidates?.[0]?.content?.parts || [];
+                    const text = parts.filter(p => !p.thought).map(p => p.text || '').join('');
+                    if (!text) throw new Error('The AI returned nothing. Try a clearer photo.');
+                    return JSON.parse(text);
+                }
+
+                const detail = data?.error?.message || 'Unknown error';
+                if (response.status === 429) throw new Error('Free limit reached. Wait a minute and try again. (' + detail.slice(0, 100) + ')');
+                if (response.status >= 500 && attempt < 1) { await new Promise(r => setTimeout(r, 2000)); continue; }
+                throw new Error(`Scanner error ${response.status}: ${detail.slice(0, 160)}`);
             }
         }
 
@@ -2136,20 +2146,33 @@ CRITICAL PARSING RULES:
             lines.push('Split neatly with KiraSplit ✨');
             const summaryText = lines.join('\n');
 
-            // Use execCommand('copy') for reliable iFrame support
-            const textarea = document.createElement('textarea');
-            textarea.value = summaryText;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Copied summary for WhatsApp!');
-            } catch (err) {
-                showToast('Could not copy automatically. Please try again.');
+            shareText(summaryText);
+        }
+
+        // Phones open the share sheet (WhatsApp etc); laptops copy to clipboard.
+        async function shareText(text) {
+            if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+                try {
+                    await navigator.share({ text });
+                    return;
+                } catch (e) {
+                    if (e.name === 'AbortError') return;
+                }
             }
-            document.body.removeChild(textarea);
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast('Copied summary for WhatsApp!');
+            } catch (e) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast(ok ? 'Copied summary for WhatsApp!' : 'Could not copy. Please try again.');
+            }
         }
 
         // ==========================================
@@ -2309,8 +2332,8 @@ CRITICAL PARSING RULES:
                             ${rcptBadge || statusBadge || origBadge ? `<div class="flex items-center flex-wrap gap-1.5 pl-1">${rcptBadge}${statusBadge}${origBadge}</div>` : ''}
                         </div>
 
-                        <div class="grid grid-cols-12 sm:contents gap-2 items-center">
-                            <div class="col-span-3 sm:col-span-2 flex items-center gap-1">
+                        <div class="flex flex-wrap sm:contents gap-2 items-center">
+                            <div class="${item.qty > 1 ? 'w-28' : 'w-16'} sm:w-auto sm:col-span-2 flex items-center gap-1">
                                 <input type="number" min="1" step="1" value="${item.qty}"
                                     oninput="updateItemField('${item.id}', 'qty', this.value)"
                                     class="w-full px-2 py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-center text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-900/20">
@@ -2320,14 +2343,14 @@ CRITICAL PARSING RULES:
                                 ` : ''}
                             </div>
 
-                            <div class="col-span-5 sm:col-span-3">
+                            <div class="flex-1 min-w-[6rem] sm:col-span-3">
                                 <input type="number" step="0.01" min="0" value="${Number(item.price).toFixed(getCurrencyMeta(state.currencyCode).decimals)}"
                                     ${item.isFoc ? 'disabled' : ''}
                                     oninput="updateItemField('${item.id}', 'price', this.value)"
                                     class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-extrabold text-right text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-900/20 ${item.isFoc ? 'opacity-60 line-through' : ''}">
                             </div>
 
-                            <div class="col-span-4 sm:col-span-2 flex items-center justify-end gap-1.5">
+                            <div class="ml-auto sm:col-span-2 flex items-center justify-end gap-1.5">
                                 <button type="button" onclick="toggleItemFoc('${item.id}')" title="Toggle Free of Charge (F.O.C)"
                                     class="px-2.5 py-2 rounded-xl text-[10px] font-extrabold border transition ${item.isFoc ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white hover:bg-emerald-50 text-slate-500 hover:text-emerald-700 border-slate-200'}">
                                     F.O.C
