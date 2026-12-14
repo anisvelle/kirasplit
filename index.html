@@ -635,7 +635,7 @@
                 <button type="button" onclick="closeApiKeyModal()" class="text-slate-400 hover:text-navy-900 text-sm font-bold">✕</button>
             </div>
             <p class="text-xs sm:text-sm text-slate-500">
-                Scanning already uses your Cloudflare Worker (<code class="text-navy-900 font-semibold">kirasplit.hanishasmira.workers.dev</code>) automatically for all visitors. Optionally save a personal key in <code class="text-navy-900 font-semibold">localStorage</code> for direct fallback.
+                Scanning already uses your Cloudflare Worker (<code class="text-navy-900 font-semibold">kirasplit-api.hanishasmira.workers.dev</code>) automatically for all visitors. Optionally save a personal key in <code class="text-navy-900 font-semibold">localStorage</code> for direct fallback.
             </p>
             <div>
                 <label for="geminiApiKeyInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">API Key</label>
@@ -1336,7 +1336,7 @@
         // 4. GEMINI AI RECEIPT SCANNER (WORKER PROXY + FALLBACK)
         // ==========================================
 
-        const WORKER_PROXY_URL = 'https://kirasplit.hanishasmira.workers.dev';
+        const WORKER_PROXY_URL = 'https://kirasplit-api.hanishasmira.workers.dev';
 
         async function scanAllPendingReceipts() {
             const pending = state.receipts.filter(r => (r.status === 'pending' || r.status === 'error') && !r.isSample);
