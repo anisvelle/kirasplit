@@ -1,0 +1,127 @@
+/* Reset, typography, forms and buttons */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: anywhere;
+}
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  font-stretch: 82%;
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+a { color: var(--accent-text); text-underline-offset: 0.18em; text-decoration-thickness: 0.08em; }
+a:hover { text-decoration-thickness: 0.14em; }
+
+.num, .mono { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-weight: 500; letter-spacing: -0.01em; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.muted { color: var(--ink-soft); }
+.faint { color: var(--ink-faint); }
+
+:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-1); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* icons */
+.ico { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ico--fill { fill: currentColor; stroke: none; }
+
+/* ---------- buttons ---------- */
+.btn {
+  --btn-bg: transparent; --btn-fg: var(--ink); --btn-bd: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem;
+  min-height: 2.875rem; padding: 0.55rem 1.1rem;
+  background: var(--btn-bg); color: var(--btn-fg);
+  border: 1.5px solid var(--btn-bd); border-radius: var(--r-2);
+  font-weight: 700; font-size: 1rem; line-height: 1.2; text-align: center;
+  cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s var(--ease), color 0.15s var(--ease), transform 0.1s var(--ease), border-color 0.15s var(--ease);
+}
+.btn:hover { --btn-bg: var(--ink); --btn-fg: var(--paper); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: 0.45; pointer-events: none; }
+.btn--primary { --btn-bg: var(--accent); --btn-fg: var(--accent-ink); --btn-bd: var(--accent); }
+.btn--primary:hover { --btn-bg: var(--ink); --btn-fg: var(--paper); --btn-bd: var(--ink); }
+.btn--quiet { --btn-bd: var(--rule); --btn-bg: var(--card); }
+.btn--quiet:hover { --btn-bd: var(--ink); }
+.btn--danger { --btn-bd: var(--bad); --btn-fg: var(--bad); }
+.btn--danger:hover { --btn-bg: var(--bad); --btn-bd: var(--bad); --btn-fg: #fff; }
+.btn--small { min-height: 2.5rem; padding: 0.35rem 0.8rem; font-size: var(--fs-small); }
+.btn--block { width: 100%; }
+.btn--icon { width: 2.75rem; min-height: 2.75rem; padding: 0; }
+.btn--text {
+  --btn-bd: transparent; min-height: 2.5rem; padding: 0.3rem 0.6rem;
+  text-decoration: underline; text-decoration-thickness: 0.08em; text-underline-offset: 0.2em;
+}
+.btn--text:hover { --btn-bg: transparent; --btn-fg: var(--accent-text); --btn-bd: transparent; }
+
+/* ---------- form fields ---------- */
+.field { display: grid; gap: 0.35rem; min-width: 0; }
+.field__label {
+  font-size: var(--fs-small); font-weight: 700; color: var(--ink-soft);
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 1.5rem;
+}
+.input, .select {
+  width: 100%; min-width: 0; min-height: 2.875rem; padding: 0.55rem 0.8rem;
+  background: var(--card); color: var(--ink);
+  border: 1.5px solid var(--rule); border-radius: var(--r-2);
+  font-size: 1rem;   /* 16px+ stops iOS zoom on focus */
+  transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+}
+.input::placeholder { color: var(--ink-faint); }
+.input:hover, .select:hover { border-color: var(--ink-faint); }
+.input:focus, .select:focus { border-color: var(--ink); box-shadow: var(--focus); outline: none; }
+.input--num { text-align: right; font-family: var(--font-mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.input:disabled { opacity: 0.55; text-decoration: line-through; }
+.select {
+  appearance: none; -webkit-appearance: none; padding-right: 2.25rem; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 1.15rem) 55%, calc(100% - 0.8rem) 55%;
+  background-size: 0.35rem 0.35rem; background-repeat: no-repeat;
+}
+.check { display: flex; align-items: center; gap: 0.7rem; cursor: pointer; min-height: 2.75rem; }
+.check input {
+  appearance: none; -webkit-appearance: none; flex: none;
+  width: 1.5rem; height: 1.5rem; border: 1.5px solid var(--ink); border-radius: var(--r-1);
+  background: var(--card); display: grid; place-content: center; cursor: pointer;
+}
+.check input::after {
+  content: ""; width: 0.8rem; height: 0.8rem; background: var(--accent-ink);
+  clip-path: polygon(14% 52%, 0 66%, 38% 100%, 100% 18%, 86% 4%, 38% 72%);
+  transform: scale(0); transition: transform 0.12s var(--ease);
+}
+.check input:checked { background: var(--accent); border-color: var(--accent); }
+.check input:checked::after { transform: scale(1); }
+.check input:focus-visible { box-shadow: var(--focus); }
+
+.search { position: relative; }
+.search .ico { position: absolute; left: 0.85rem; top: 50%; translate: 0 -50%; color: var(--ink-faint); pointer-events: none; }
+.search .input { padding-left: 2.6rem; }
+.search .input::-webkit-search-cancel-button { appearance: none; }

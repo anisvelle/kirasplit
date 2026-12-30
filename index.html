@@ -1,774 +1,465 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#0F172A">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="KiraSplit">
-    <title>Kira Split | AI Receipt Splitter</title>
-    <!-- Blue Butterfly Browser Tab Favicon -->
-    <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
-    <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css?v=1">
-    <link rel="stylesheet" href="assets/css/tailwind.css?v=1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>Kira Split | AI Receipt Splitter</title>
+  <meta name="description" content="Photograph a receipt, let AI read it, and split the bill with friends down to exactly 0.00.">
+  <meta name="theme-color" content="#F2EEE5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kira Split">
+  <meta property="og:title" content="Kira Split | AI Receipt Splitter">
+  <meta property="og:description" content="Photograph a receipt, let AI read it, and split the bill with friends down to exactly 0.00.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon-64.png">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/fonts.css?v=2">
+  <link rel="stylesheet" href="assets/css/tokens.css?v=2">
+  <link rel="stylesheet" href="assets/css/base.css?v=2">
+  <link rel="stylesheet" href="assets/css/layout.css?v=2">
+  <link rel="stylesheet" href="assets/css/components.css?v=2">
+  <link rel="stylesheet" href="assets/css/dialogs.css?v=2">
+  <link rel="stylesheet" href="assets/css/intro.css?v=2">
+  <script src="assets/js/boot.js?v=2"></script>
+  <script type="module" src="assets/js/main.js?v=2"></script>
 </head>
-<body class="min-h-screen">
-    <!-- Cinematic Intro Overlay: a cat calculates the bill, a fish interrupts, and "KiraSplit" splits into "Kira Split" (tap anywhere to skip) -->
-    <div id="cinematicIntro" onclick="dismissIntro()" role="presentation"
-        class="fixed inset-0 z-[60] flex flex-col items-center justify-center px-6 text-center cursor-pointer select-none overflow-hidden">
-        <div class="animate-intro-rise flex flex-col items-center w-full max-w-sm">
-            <p class="text-[11px] font-bold uppercase tracking-[0.3em] text-amber-300/90 mb-5">Smart Bill Splitting</p>
+<body class="is-intro">
 
-            <!-- Cat + calculator stage -->
-            <div class="cat-calc-stage">
-                <div class="cat-jumper">
-                    <svg class="cat-svg" viewBox="0 0 160 140" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <defs>
-                            <clipPath id="catHeadClip"><ellipse cx="80" cy="62" rx="40" ry="32"/></clipPath>
-                        </defs>
+<!-- Icon sprite -->
+<svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12.5L20 4M16 8l3 3"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M12 12v5M9.5 14.5h5"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M6 11a6 6 0 0112 0v2M9 20c.6-1.6 1-3.200 1-5v-4a2 2 0 014 0v3c0 3 1 5 2.200 6.500M12 14v1c0 2-.5 4-1.600 6M4 15.500c.5-1 1-2.500 1-4.500M20 14.500v-2"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.500c3.500 4 6 7 6 10a6 6 0 01-12 0c0-3 2.500-6 6-10z"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V6M6 12l6-6 6 6"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.500" y="5.500" width="17" height="13" rx="1.500"/><path d="M4 7l8 6 8-6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="M8.200 10.800l6.600-3.600M8.200 13.200l6.600 3.600"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17v.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
+  </defs>
+</svg>
 
-                        <!-- Striped tail -->
-                        <g class="cat-tail">
-                            <path d="M110 122 Q146 126 144 100 Q143 90 134 92" fill="none" stroke="#1E2439" stroke-width="13" stroke-linecap="round"/>
-                            <path d="M110 122 Q146 126 144 100 Q143 90 134 92" fill="none" stroke="#FDE9C9" stroke-width="9" stroke-linecap="round"/>
-                            <path d="M110 122 Q146 126 144 100 Q143 90 134 92" fill="none" stroke="#E7A85F" stroke-width="9" stroke-dasharray="5 9" stroke-dashoffset="-6"/>
-                        </g>
-
-                        <!-- Body -->
-                        <g class="cat-body">
-                            <path d="M52 112 Q50 84 80 82 Q110 84 108 112 Q108 134 80 134 Q52 134 52 112Z" fill="#FDE9C9" stroke="#1E2439" stroke-width="2.5" stroke-linejoin="round"/>
-                            <ellipse cx="80" cy="114" rx="16" ry="13" fill="#FFF6E6"/>
-                            <ellipse cx="66" cy="134" rx="10" ry="5.5" fill="#FDE9C9" stroke="#1E2439" stroke-width="2.5"/>
-                            <ellipse cx="94" cy="134" rx="10" ry="5.5" fill="#FDE9C9" stroke="#1E2439" stroke-width="2.5"/>
-                        </g>
-
-                        <!-- Head -->
-                        <g class="cat-head">
-                            <polygon points="44,50 50,18 78,36" fill="#E7A85F" stroke="#1E2439" stroke-width="2.5" stroke-linejoin="round"/>
-                            <polygon points="51,42 54,27 68,36" fill="#F9A8B8"/>
-                            <polygon points="116,50 110,18 82,36" fill="#FDE9C9" stroke="#1E2439" stroke-width="2.5" stroke-linejoin="round"/>
-                            <polygon points="109,42 106,27 92,36" fill="#F9A8B8"/>
-                            <ellipse cx="80" cy="62" rx="40" ry="32" fill="#FDE9C9"/>
-                            <g clip-path="url(#catHeadClip)"><circle cx="54" cy="46" r="21" fill="#E7A85F"/></g>
-                            <ellipse cx="80" cy="62" rx="40" ry="32" fill="none" stroke="#1E2439" stroke-width="2.5"/>
-
-                            <!-- Cheeks -->
-                            <ellipse cx="48" cy="74" rx="6" ry="3.5" fill="#F9A8B8" opacity="0.65"/>
-                            <ellipse cx="112" cy="74" rx="6" ry="3.5" fill="#F9A8B8" opacity="0.65"/>
-
-                            <!-- Eyes: calculating -->
-                            <g class="eyes-normal">
-                                <ellipse cx="62" cy="64" rx="3.4" ry="4.6" fill="#1E2439"/>
-                                <ellipse cx="98" cy="64" rx="3.4" ry="4.6" fill="#1E2439"/>
-                                <circle cx="61" cy="62.4" r="1.2" fill="#fff"/>
-                                <circle cx="97" cy="62.4" r="1.2" fill="#fff"/>
-                            </g>
-                            <!-- Eyes: startled -->
-                            <g class="eyes-wide">
-                                <circle cx="62" cy="63" r="8" fill="#fff" stroke="#1E2439" stroke-width="2.2"/>
-                                <circle cx="98" cy="63" r="8" fill="#fff" stroke="#1E2439" stroke-width="2.2"/>
-                                <circle cx="64" cy="63" r="3.2" fill="#1E2439"/>
-                                <circle cx="96" cy="63" r="3.2" fill="#1E2439"/>
-                            </g>
-                            <!-- Eyes: happy -->
-                            <g class="eyes-happy" fill="none" stroke="#1E2439" stroke-width="3" stroke-linecap="round">
-                                <path d="M55 66 Q62 57 69 66"/>
-                                <path d="M91 66 Q98 57 105 66"/>
-                            </g>
-
-                            <!-- Nose -->
-                            <polygon points="76.5,70 83.5,70 80,74.5" fill="#F28BA0" stroke="#1E2439" stroke-width="1.2" stroke-linejoin="round"/>
-
-                            <!-- Mouths -->
-                            <path class="mouth-smile" d="M72.5 77 Q76.2 82 80 76.5 Q83.8 82 87.5 77" fill="none" stroke="#1E2439" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                            <ellipse class="mouth-o" cx="80" cy="81" rx="3.4" ry="4.4" fill="#7A2E3B" stroke="#1E2439" stroke-width="2"/>
-                            <path class="mouth-happy" d="M72 76 Q80 90 88 76 Z" fill="#FB7185" stroke="#1E2439" stroke-width="2" stroke-linejoin="round"/>
-
-                            <!-- Whiskers -->
-                            <g stroke="#1E2439" stroke-width="1.8" stroke-linecap="round">
-                                <path d="M38 64 L20 60"/><path d="M38 70 L19 71"/><path d="M39 76 L22 83"/>
-                                <path d="M122 64 L140 60"/><path d="M122 70 L141 71"/><path d="M121 76 L138 83"/>
-                            </g>
-                        </g>
-
-                        <!-- Front paws (tap the calculator) -->
-                        <ellipse class="cat-paw cat-paw-l" cx="66" cy="114" rx="9" ry="7" fill="#FDE9C9" stroke="#1E2439" stroke-width="2.5"/>
-                        <ellipse class="cat-paw cat-paw-r" cx="94" cy="114" rx="9" ry="7" fill="#FDE9C9" stroke="#1E2439" stroke-width="2.5"/>
-
-                        <!-- Surprise "!" bubble -->
-                        <g class="cat-bang">
-                            <circle cx="132" cy="22" r="13" fill="#F43F5E" stroke="#fff" stroke-width="2.5"/>
-                            <text x="132" y="29" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" font-family="Plus Jakarta Sans, Inter, sans-serif">!</text>
-                        </g>
-                    </svg>
-                </div>
-
-                <!-- Calculator -->
-                <div class="calc-card">
-                    <div class="calc-display">
-                        <div class="calc-label-row"><span class="calc-dot"></span><span id="introCalcLabel">Calculating</span></div>
-                        <div id="introCalcAmount" class="calc-amount">RM 0.00</div>
-                    </div>
-                    <div class="calc-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-                </div>
-
-                <!-- Money floating up while the cat adds it all up -->
-                <span class="calc-float" style="left:-34px; top:96px; color:#FCD34D; animation-delay:0.2s;">+RM 48</span>
-                <span class="calc-float" style="right:-34px; top:110px; color:#6EE7B7; animation-delay:0.75s;">+RM 36</span>
-                <span class="calc-float" style="left:-10px; top:130px; color:#7DD3FC; animation-delay:1.2s;">+RM 36</span>
-
-                <!-- The interruption: a fish flies in and bonks the calculator -->
-                <svg class="intro-fish" viewBox="0 0 48 28" width="46" height="27" aria-hidden="true">
-                    <path d="M4 14 Q16 2 32 14 Q16 26 4 14Z" fill="#7DD3FC" stroke="#1E2439" stroke-width="2" stroke-linejoin="round"/>
-                    <path d="M32 14 L44 5 L42 14 L44 23Z" fill="#38BDF8" stroke="#1E2439" stroke-width="2" stroke-linejoin="round"/>
-                    <circle cx="11" cy="12" r="2" fill="#1E2439"/>
-                </svg>
-            </div>
-
-            <!-- 3 share chips pop out when the word splits -->
-            <div class="mt-3 mb-4 flex items-center justify-center gap-2">
-                <span class="split-pill px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs font-extrabold tabular-nums" style="transition-delay: 40ms;">RM 40</span>
-                <span class="split-pill px-2.5 py-1 rounded-xl bg-emerald-400/20 border border-emerald-300/40 text-emerald-200 text-xs font-extrabold tabular-nums" style="transition-delay: 110ms;">RM 40</span>
-                <span class="split-pill px-2.5 py-1 rounded-xl bg-sky-400/20 border border-sky-300/40 text-sky-200 text-xs font-extrabold tabular-nums" style="transition-delay: 180ms;">RM 40</span>
-            </div>
-
-            <!-- KiraSplit -> Kira Split -->
-            <div class="relative inline-flex items-center justify-center py-1">
-                <span class="intro-slice-line" aria-hidden="true"></span>
-                <h2 class="font-display text-4xl sm:text-5xl font-extrabold tracking-tight inline-flex items-center" aria-label="Kira Split">
-                    <span class="intro-word-left text-white">
-                        <span class="intro-letter" style="animation-delay: 0ms;">K</span><span class="intro-letter" style="animation-delay: 55ms;">i</span><span class="intro-letter" style="animation-delay: 110ms;">r</span><span class="intro-letter" style="animation-delay: 165ms;">a</span>
-                    </span>
-                    <span class="intro-word-right text-amber-300">
-                        <span class="intro-letter" style="animation-delay: 220ms;">S</span><span class="intro-letter" style="animation-delay: 275ms;">p</span><span class="intro-letter" style="animation-delay: 330ms;">l</span><span class="intro-letter" style="animation-delay: 385ms;">i</span><span class="intro-letter" style="animation-delay: 440ms;">t</span>
-                    </span>
-                </h2>
-            </div>
-
-            <div class="w-12 h-0.5 rounded-full bg-gradient-to-r from-transparent via-amber-400 to-transparent my-4"></div>
-            <p class="text-xs sm:text-sm text-slate-400 max-w-xs">Snap any receipt. Split with friends in seconds.</p>
-        </div>
-        <span class="absolute bottom-[calc(2rem+env(safe-area-inset-bottom))] text-[11px] font-medium tracking-wide text-slate-500">Tap anywhere to enter</span>
+<!-- Intro -->
+<div id="intro" class="intro" role="presentation" aria-hidden="true">
+  <div class="intro__stage">
+    <p class="intro__label mono"><span id="introLabel">Bill total</span></p>
+    <p class="intro__amount mono" id="introAmount">RM 0.00</p>
+    <div class="intro__word display" aria-label="Kira Split">
+      <span class="intro__half intro__half--l">Kira</span><span class="intro__cut"></span><span class="intro__half intro__half--r">Split</span>
     </div>
+    <p class="intro__tag">Split every receipt down to 0.00</p>
+  </div>
+  <p class="intro__skip">Tap to skip</p>
+</div>
 
-    <!-- Top Sticky Fintech Header -->
-    <header class="sticky top-0 z-30 bg-[#F6F7FB]/85 backdrop-blur-xl border-b border-slate-200/75 pt-[env(safe-area-inset-top)]">
-        <div class="max-w-3xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 sm:gap-3">
-            <!-- Brand (Clean Typography — Bouncy & Gently Splitting Kira | Split) -->
-            <div class="flex items-center min-w-0">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-navy-900 inline-flex whitespace-nowrap py-0.5" aria-label="KiraSplit">
-                            <span class="header-kira">
-                                <span class="bounce-letter-sm" style="animation-delay: 0ms;">K</span><span class="bounce-letter-sm" style="animation-delay: 60ms;">i</span><span class="bounce-letter-sm" style="animation-delay: 120ms;">r</span><span class="bounce-letter-sm" style="animation-delay: 180ms;">a</span>
-                            </span>
-                            <span class="header-split text-amber-600">
-                                <span class="bounce-letter-sm" style="animation-delay: 240ms;">S</span><span class="bounce-letter-sm" style="animation-delay: 300ms;">p</span><span class="bounce-letter-sm" style="animation-delay: 360ms;">l</span><span class="bounce-letter-sm" style="animation-delay: 420ms;">i</span><span class="bounce-letter-sm" style="animation-delay: 480ms;">t</span>
-                            </span>
-                        </h1>
-                        <span class="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-amber-100/90 text-amber-900 border border-amber-200/80 text-[10px] font-extrabold uppercase tracking-wide">AI</span>
-                    </div>
-                    <p class="text-[11px] font-medium text-slate-500 truncate">Smart Receipt Splitter</p>
-                </div>
-            </div>
+<a class="skip" href="#main">Skip to content</a>
 
-            <!-- Right Controls: Currency + Step Fraction + Reset -->
-            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <span id="detectedCurrencyBadge" class="hidden md:inline-flex max-md:!hidden items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
-                    Detected: MYR
-                </span>
+<header class="top">
+  <div class="top__in">
+    <a class="brand" href="./" aria-label="Kira Split home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M5 4h10v21.500l-2.500-1.800-2.500 1.800-2.500-1.800L5 25.500z"/>
+        <path d="M8 10h4M8 14h4M8 18h3"/>
+        <path class="b" d="M17 7h10v21.500l-2.500-1.800-2.500 1.800-2.500-1.800L17 28.500z"/>
+        <path class="b" d="M20 13h4M20 17h4M20 21h3"/>
+      </svg>
+      <span class="brand__word display">Kira <span>Split</span></span>
+    </a>
 
-                <button type="button" onclick="openApiKeyModal()" title="Optional Gemini API Key Fallback"
-                    class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 hover:text-navy-900 flex items-center justify-center shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
-                    </svg>
-                </button>
+    <nav class="steps" aria-label="Steps">
+      <button type="button" class="steps__btn" id="navStep1" data-action="go-step" data-step="1"><span class="steps__n mono">01</span><span class="steps__t">Scan</span></button>
+      <button type="button" class="steps__btn" id="navStep2" data-action="go-step" data-step="2"><span class="steps__n mono">02</span><span class="steps__t">Assign</span><span class="steps__badge mono" id="navUnassignedBadge" hidden></span></button>
+      <button type="button" class="steps__btn" id="navStep3" data-action="go-step" data-step="3"><span class="steps__n mono">03</span><span class="steps__t">Summary</span></button>
+    </nav>
 
-                <select id="currencySelect" onchange="onCurrencyChange(this.value)" aria-label="Currency"
-                    class="h-9 sm:h-8 max-w-[116px] sm:max-w-none px-2 sm:px-2.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-navy-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-navy-900/20 cursor-pointer">
-                    <option value="MYR">MYR (RM)</option>
-                    <option value="SGD">SGD (S$)</option>
-                    <option value="USD">USD ($)</option>
-                    <option value="EUR">EUR (€)</option>
-                    <option value="CHF">CHF (CHF)</option>
-                    <option value="GBP">GBP (£)</option>
-                    <option value="AUD">AUD (A$)</option>
-                    <option value="JPY">JPY (¥)</option>
-                    <option value="KRW">KRW (₩)</option>
-                    <option value="IDR">IDR (Rp)</option>
-                    <option value="THB">THB (฿)</option>
-                    <option value="VND">VND (₫)</option>
-                    <option value="PHP">PHP (₱)</option>
-                    <option value="HKD">HKD (HK$)</option>
-                    <option value="TWD">TWD (NT$)</option>
-                    <option value="CNY">CNY (¥)</option>
-                    <option value="INR">INR (₹)</option>
-                    <option value="CAD">CAD (C$)</option>
-                    <option value="NZD">NZD (NZ$)</option>
-                    <option value="AED">AED (AED)</option>
-                    <option value="SAR">SAR (SAR)</option>
-                    <option value="SEK">SEK (kr)</option>
-                    <option value="NOK">NOK (kr)</option>
-                    <option value="DKK">DKK (kr)</option>
-                </select>
+    <div class="tools">
+      <button type="button" class="tool" data-action="open-reset" title="Start a new split"><svg class="ico"><use href="#i-new"/></svg><span class="tool__t">New split</span></button>
+      <button type="button" class="tool" id="updatesBtn" data-action="open-updates" title="What's new and what's next"><svg class="ico"><use href="#i-clock"/></svg><span class="tool__t">Updates</span><i class="tool__dot" id="updatesDot" hidden></i></button>
+      <button type="button" class="tool" data-action="open-accent" title="Choose your accent colour"><span class="tool__swatch" id="accentSwatch"></span><span class="tool__t">Colour</span></button>
+      <button type="button" class="tool tool--account" id="accountBtn" data-action="open-auth" title="Sign in" aria-label="Account"><svg class="ico" id="accountIcon"><use href="#i-user"/></svg><span class="tool__t" id="accountLabel">Sign in</span></button>
+    </div>
+  </div>
+</header>
 
-                <span id="stepFractionPill" class="hidden sm:inline-block px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-extrabold text-navy-900 shadow-sm tabular-nums">1/3</span>
+<div class="shell">
+  <main id="main" class="main" tabindex="-1">
 
-                <button type="button" onclick="openResetModal()" title="Clear all receipts"
-                    class="w-9 h-9 sm:w-8 sm:h-8 rounded-xl bg-white hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-slate-500 hover:text-rose-600 flex items-center justify-center shadow-sm transition">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
-                    </svg>
-                </button>
-            </div>
+    <!-- ===== STEP 1: SCAN ===== -->
+    <section id="step1Section" class="step" aria-labelledby="h1">
+      <aside id="resumeBanner" class="resume" role="region" aria-label="Continue where you left off" hidden>
+        <div class="resume__body">
+          <p class="eyebrow">Continue where you left off</p>
+          <p class="resume__line" id="resumeLine">Your last split is saved.</p>
+          <p class="resume__meta faint" id="resumeMeta"></p>
         </div>
-
-        <!-- 3-Step Segmented Pill Navigation -->
-        <div class="max-w-3xl mx-auto px-3 sm:px-4 pb-2.5 sm:pb-3">
-            <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-2xl bg-slate-200/75">
-                <button type="button" id="navStep1" onclick="goToStep(1)"
-                    class="py-2.5 sm:py-2 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1">
-                    <span class="truncate">1. Scan &amp; Items</span>
-                </button>
-                <button type="button" id="navStep2" onclick="goToStep(2)"
-                    class="py-2.5 sm:py-2 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1">
-                    <span class="truncate">2. Assign</span>
-                    <span id="navUnassignedBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-navy-950 text-[10px] font-extrabold leading-none shrink-0">0</span>
-                </button>
-                <button type="button" id="navStep3" onclick="goToStep(3)"
-                    class="py-2.5 sm:py-2 px-1.5 sm:px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1">
-                    <span class="truncate">3. Summary</span>
-                </button>
-            </div>
+        <div class="resume__actions">
+          <button type="button" class="btn btn--primary" data-action="resume-continue">Continue <svg class="ico"><use href="#i-arrow"/></svg></button>
+          <button type="button" class="btn btn--text" data-action="resume-fresh">Start fresh</button>
         </div>
-    </header>
+      </aside>
 
-    <!-- Main Container -->
-    <main class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 sm:pt-5 space-y-4 sm:space-y-5">
+      <header class="lead">
+        <p class="eyebrow">01 &middot; Scan</p>
+        <h1 id="h1" class="lead__title">Split the bill down to <span class="lead__zero mono">0.00</span></h1>
+        <p class="lead__sub">Photograph a receipt. AI reads every line, you decide who had what, and every cent ends up accounted for.</p>
+      </header>
 
-        <!-- ========================================== -->
-        <!-- STEP 1: SCAN RECEIPTS & EDIT ITEMS         -->
-        <!-- ========================================== -->
-        <section id="step1Section" class="space-y-4 sm:space-y-5">
-            <!-- Cinematic Dark Obsidian Hero Stage -->
-            <div class="navy-hero rounded-3xl p-5 sm:p-7 text-white relative overflow-hidden animate-cinematic-up">
-                <div class="hero-grid-overlay absolute inset-0 pointer-events-none"></div>
-                <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-amber-400/10 blur-2xl pointer-events-none"></div>
-                <div class="absolute -left-10 -bottom-14 w-44 h-44 rounded-full bg-blue-500/15 blur-2xl pointer-events-none"></div>
+      <div id="dropZone" class="drop">
+        <input type="file" id="receiptFileInput" accept="image/*" multiple class="sr-only" tabindex="-1" data-change="file">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" class="sr-only" tabindex="-1" data-change="file">
+        <svg class="ico drop__ico"><use href="#i-upload"/></svg>
+        <div class="drop__copy">
+          <p class="drop__title">Add receipt photos</p>
+          <p class="drop__hint faint">Several receipts combine into one bill. Photos are shrunk on your device before they are scanned.</p>
+        </div>
+        <div class="drop__actions">
+          <button type="button" class="btn btn--primary" data-action="pick-file"><svg class="ico"><use href="#i-upload"/></svg>Choose photos</button>
+          <button type="button" class="btn camera-only" data-action="pick-camera"><svg class="ico"><use href="#i-camera"/></svg>Take a photo</button>
+          <button type="button" class="btn btn--text" data-action="load-sample">Try a sample bill</button>
+        </div>
+      </div>
 
-                <div class="relative space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 border border-white/10 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-200">
-                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
-                            AI Receipt Studio
-                        </span>
-                        <span class="text-[11px] font-semibold text-slate-400 hidden sm:inline">Multi-currency • Multi-bill</span>
-                    </div>
+      <section id="receiptsQueueContainer" class="card" aria-labelledby="hReceipts" hidden>
+        <div class="card__head">
+          <h2 id="hReceipts" class="card__title">Receipts <span class="count mono" id="receiptsCountBadge">0</span></h2>
+          <div class="card__tools">
+            <button type="button" class="btn btn--primary btn--small" id="scanAllBtn" data-action="scan-all" hidden>
+              <svg class="ico" id="scanAllBtnIcon"><use href="#i-sparkle"/></svg><span class="spinner" id="scanAllBtnSpinner" hidden></span><span id="scanAllBtnText">Scan with AI</span>
+            </button>
+            <button type="button" class="btn btn--quiet btn--small" data-action="pick-file"><svg class="ico"><use href="#i-plus"/></svg>Add more</button>
+          </div>
+        </div>
+        <ul id="receiptsList" class="receipts"></ul>
+      </section>
 
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                        <div class="min-w-0">
-                            <p class="text-xs font-semibold text-slate-300/90 tracking-wide">Total Bill Estimate</p>
-                            <div class="flex items-baseline gap-2.5 mt-1">
-                                <span id="heroGrandTotal" class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight tabular-nums text-white">RM 0.00</span>
-                            </div>
-                            <p id="heroSubtitle" class="text-xs sm:text-sm text-slate-300/85 mt-1.5">Scan one or more receipts, or try a sample bill</p>
-                        </div>
+      <div id="scanErrorBanner" class="notice notice--bad" role="alert" hidden>
+        <svg class="ico"><use href="#i-alert"/></svg>
+        <div class="notice__body"><p class="notice__title">Could not scan receipt</p><p id="scanErrorDetail" class="notice__text"></p></div>
+        <button type="button" class="btn btn--icon btn--text" data-action="hide-scan-error" aria-label="Dismiss"><svg class="ico"><use href="#i-x"/></svg></button>
+      </div>
 
-                        <div class="flex items-center gap-2 shrink-0">
-                            <button type="button" onclick="document.getElementById('receiptFileInput').click()"
-                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-navy-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-amber-500/20 transition">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                </svg>
-                                Scan Bill
-                            </button>
-                            <button type="button" onclick="loadSampleReceipt()"
-                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/15 text-white text-xs sm:text-sm font-extrabold backdrop-blur-sm transition">
-                                Try Sample
-                            </button>
-                        </div>
-                    </div>
-                </div>
+      <div id="verificationBanner" class="notice" role="status" hidden>
+        <span class="notice__icon" id="verificationIcon"></span>
+        <div class="notice__body"><p class="notice__title" id="verificationTitle"></p><p class="notice__text" id="verificationDetail"></p></div>
+        <span class="tag mono" id="verificationBadge"></span>
+      </div>
+
+      <section class="card" aria-labelledby="hBill">
+        <div class="card__head"><h2 id="hBill" class="card__title">Bill details</h2><span class="tag tag--ok" id="detectedCurrencyBadge" hidden></span></div>
+        <div class="grid-3">
+          <div class="field grow-2">
+            <label class="field__label" for="merchantInput">Restaurant or bill name</label>
+            <input type="text" id="merchantInput" class="input" placeholder="e.g. Taka Modern Izakaya" autocomplete="off" data-input="merchant">
+          </div>
+          <div class="field">
+            <label class="field__label" for="dateInput">Date</label>
+            <input type="date" id="dateInput" class="input" data-input="date">
+          </div>
+          <div class="field">
+            <label class="field__label" for="currencySelect">Currency</label>
+            <select id="currencySelect" class="select" data-change="currency">
+              <option value="MYR">MYR (RM)</option><option value="SGD">SGD (S$)</option><option value="USD">USD ($)</option>
+              <option value="EUR">EUR (&euro;)</option><option value="CHF">CHF</option><option value="GBP">GBP (&pound;)</option>
+              <option value="AUD">AUD (A$)</option><option value="JPY">JPY (&yen;)</option><option value="KRW">KRW (&#8361;)</option>
+              <option value="IDR">IDR (Rp)</option><option value="THB">THB (&#3647;)</option><option value="VND">VND (&#8363;)</option>
+              <option value="PHP">PHP (&#8369;)</option><option value="HKD">HKD (HK$)</option><option value="TWD">TWD (NT$)</option>
+              <option value="CNY">CNY (&yen;)</option><option value="INR">INR (&#8377;)</option><option value="CAD">CAD (C$)</option>
+              <option value="NZD">NZD (NZ$)</option><option value="AED">AED</option><option value="SAR">SAR</option>
+              <option value="SEK">SEK (kr)</option><option value="NOK">NOK (kr)</option><option value="DKK">DKK (kr)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="hItems">
+        <div class="card__head">
+          <h2 id="hItems" class="card__title">Items <span class="count mono" id="itemCountBadge">0</span></h2>
+          <button type="button" class="btn btn--quiet btn--small" data-action="add-item"><svg class="ico"><use href="#i-plus"/></svg>Add item</button>
+        </div>
+        <div class="filterbar" id="itemsFilterBar" hidden>
+          <div class="search grow">
+            <svg class="ico"><use href="#i-search"/></svg>
+            <input type="search" id="itemsFilter" class="input" placeholder="Filter items" aria-label="Filter items" autocomplete="off" spellcheck="false">
+          </div>
+          <p class="filterbar__count mono faint" id="itemsFilterCount" aria-live="polite"></p>
+        </div>
+        <div id="itemsHeaderRow" class="items-head" hidden><span>Item</span><span>Qty</span><span>Line total</span><span></span></div>
+        <div id="emptyItemsState" class="empty">
+          <p class="empty__title">No items yet</p>
+          <p class="muted">Add a receipt photo above, try the sample bill, or add items by hand.</p>
+        </div>
+        <ul id="itemsListContainer" class="items"></ul>
+        <p id="itemsNoMatch" class="empty muted" hidden>No items match that filter.</p>
+      </section>
+
+      <section class="card" aria-labelledby="hCharges">
+        <div class="card__head">
+          <h2 id="hCharges" class="card__title">Charges and adjustments</h2>
+          <label class="check check--end"><input type="checkbox" id="taxInclusiveToggle" data-change="tax-inclusive"><span>Tax already in prices</span></label>
+        </div>
+        <p id="taxInclusiveNote" class="notice notice--ok notice--flat" hidden><svg class="ico"><use href="#i-check"/></svg><span id="taxInclusiveNoteText"></span></p>
+        <div class="grid-2">
+          <div class="field">
+            <div class="field__label"><label for="serviceChargeInput">Service charge</label>
+              <span class="mini"><button type="button" class="chipbtn" data-action="quick-charge" data-key="serviceCharge" data-mode="percent" data-value="10">10%</button><button type="button" class="chipbtn chipbtn--mode" id="serviceChargeModeBtn" data-action="toggle-mode" data-key="serviceCharge" title="Switch between % and amount">%</button></span></div>
+            <input type="number" inputmode="decimal" step="0.01" min="0" id="serviceChargeInput" class="input input--num" value="0" data-input="charge" data-key="serviceCharge">
+          </div>
+          <div class="field">
+            <div class="field__label"><label for="taxInput">Tax (SST, GST, VAT)</label>
+              <span class="mini"><button type="button" class="chipbtn" data-action="quick-charge" data-key="tax" data-mode="percent" data-value="6">6%</button><button type="button" class="chipbtn" data-action="quick-charge" data-key="tax" data-mode="percent" data-value="8">8%</button><button type="button" class="chipbtn chipbtn--mode" id="taxModeBtn" data-action="toggle-mode" data-key="tax" title="Switch between % and amount">%</button></span></div>
+            <input type="number" inputmode="decimal" step="0.01" min="0" id="taxInput" class="input input--num" value="0" data-input="charge" data-key="tax">
+          </div>
+          <div class="field">
+            <div class="field__label"><label for="discountInput">Whole-bill discount</label>
+              <span class="mini"><button type="button" class="chipbtn chipbtn--mode" id="discountModeBtn" data-action="toggle-mode" data-key="discount" title="Switch between % and amount">RM</button></span></div>
+            <input type="number" inputmode="decimal" step="0.01" min="0" id="discountInput" class="input input--num" value="0" data-input="charge" data-key="discount">
+          </div>
+          <div class="field">
+            <div class="field__label"><label for="tipInput">Tip</label>
+              <span class="mini"><button type="button" class="chipbtn chipbtn--mode" id="tipModeBtn" data-action="toggle-mode" data-key="tip" title="Switch between % and amount">RM</button></span></div>
+            <input type="number" inputmode="decimal" step="0.01" min="0" id="tipInput" class="input input--num" value="0" data-input="charge" data-key="tip">
+          </div>
+          <div class="field">
+            <div class="field__label"><label for="roundingInput">Rounding</label>
+              <span class="mini"><button type="button" class="chipbtn" data-action="round-5sen" title="Round the total to the nearest 5 sen">5 sen</button></span></div>
+            <input type="number" inputmode="decimal" step="0.01" id="roundingInput" class="input input--num" value="0" data-input="rounding">
+          </div>
+        </div>
+      </section>
+
+      <section class="card card--paper totals-inline" aria-label="Bill total">
+        <div data-ledger-body></div>
+      </section>
+
+      <div class="nav-row">
+        <button type="button" class="btn btn--primary btn--block btn--big" data-action="go-step" data-step="2">Continue to assign people <svg class="ico"><use href="#i-arrow"/></svg></button>
+      </div>
+    </section>
+
+    <!-- ===== STEP 2: ASSIGN ===== -->
+    <section id="step2Section" class="step" aria-labelledby="h2assign" hidden>
+      <header class="lead lead--small">
+        <p class="eyebrow">02 &middot; Assign</p>
+        <h2 id="h2assign" class="lead__title lead__title--sm">Who had what?</h2>
+        <p class="lead__sub">Tap names under each item. Shared items split evenly between whoever you pick.</p>
+      </header>
+
+      <section class="card" aria-labelledby="hPeople">
+        <div class="card__head"><h3 id="hPeople" class="card__title card__title--sm">Splitting with</h3><span class="tag" id="peopleCountBadge">1 person</span></div>
+        <div id="peopleStrip" class="people"></div>
+        <form id="addPersonForm" class="addrow" data-submit="add-person" autocomplete="off">
+          <label class="sr-only" for="newPersonName">Friend's name</label>
+          <input type="text" id="newPersonName" class="input" placeholder="Add a friend's name" maxlength="24">
+          <button type="submit" class="btn btn--primary"><svg class="ico"><use href="#i-plus"/></svg>Add</button>
+        </form>
+      </section>
+
+      <div id="unassignedBanner" class="notice notice--warn" role="status" hidden>
+        <svg class="ico"><use href="#i-alert"/></svg>
+        <div class="notice__body"><p class="notice__title" id="unassignedBannerText"></p><p class="notice__text">Tap names below, or split what is left equally.</p></div>
+        <button type="button" class="btn btn--small" data-action="split-unassigned">Split the rest equally</button>
+      </div>
+
+      <div class="filterbar" id="assignFilterBar">
+        <div class="search grow">
+          <svg class="ico"><use href="#i-search"/></svg>
+          <input type="search" id="assignFilter" class="input" placeholder="Filter items or names" aria-label="Filter items or names" autocomplete="off" spellcheck="false">
+        </div>
+        <label class="check"><input type="checkbox" id="unassignedOnly"><span>Unassigned only</span></label>
+        <p class="filterbar__count mono faint" id="assignFilterCount" aria-live="polite"></p>
+      </div>
+
+      <div id="assignItemsContainer" class="assign"></div>
+      <p id="assignNoMatch" class="empty muted" hidden>No items match that filter.</p>
+
+      <div class="nav-row nav-row--split">
+        <button type="button" class="btn" data-action="go-step" data-step="1"><svg class="ico"><use href="#i-arrow-left"/></svg>Back</button>
+        <button type="button" class="btn btn--primary btn--big grow" data-action="go-step" data-step="3">View split summary <svg class="ico"><use href="#i-arrow"/></svg></button>
+      </div>
+    </section>
+
+    <!-- ===== STEP 3: SUMMARY ===== -->
+    <section id="step3Section" class="step" aria-labelledby="summaryMerchantTitle" hidden>
+      <header class="lead lead--small">
+        <p class="eyebrow">03 &middot; Summary <span id="summaryReceiptsPill" class="tag" hidden></span></p>
+        <h2 id="summaryMerchantTitle" class="lead__title lead__title--sm">Receipt split</h2>
+        <p class="lead__sub mono" id="summaryDateText"></p>
+      </header>
+
+      <section class="card card--paper summary-top">
+        <div class="summary-top__row">
+          <div><p class="eyebrow">Total bill</p><p id="step3TotalBill" class="summary-top__total mono">RM 0.00</p></div>
+          <div id="summaryAvatarStack" class="stack" aria-hidden="true"></div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field__label" for="payerSelect">Who paid the bill?</label>
+            <select id="payerSelect" class="select" data-change="payer"></select>
+          </div>
+          <div class="field">
+            <span class="field__label" id="extrasLabel">Split tax, service and rounding</span>
+            <div class="seg" role="group" aria-labelledby="extrasLabel">
+              <button type="button" class="seg__btn" id="modePropBtn" data-action="set-extra-mode" data-mode="proportional">In proportion</button>
+              <button type="button" class="seg__btn" id="modeEqualBtn" data-action="set-extra-mode" data-mode="equal">Equally</button>
             </div>
+          </div>
+        </div>
+      </section>
 
-            <!-- AI Receipt Scanner Card -->
-            <div class="fintech-card rounded-3xl p-4 sm:p-6 animate-cinematic-up" style="animation-delay: 60ms;">
-                <div class="flex items-center justify-between gap-3 mb-3.5">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-navy-900">Scan Receipts</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Upload one or multiple receipts — AI combines them, and removing any receipt auto-updates the total.</p>
-                    </div>
-                </div>
+      <div id="personSummaryCards" class="shares-grid"></div>
 
-                <!-- Dropzone -->
-                <div id="dropZone"
-                    onclick="document.getElementById('receiptFileInput').click()"
-                    class="relative border-2 border-dashed border-slate-200 hover:border-amber-400/70 hover:bg-amber-50/30 active:bg-slate-100/70 rounded-2xl p-5 sm:p-6 text-center cursor-pointer transition group">
-                    <input type="file" id="receiptFileInput" accept="image/*" multiple class="hidden" onchange="handleFileSelect(event)">
-                    <div class="w-12 h-12 rounded-2xl bg-slate-100 group-hover:bg-navy-900 text-navy-900 group-hover:text-amber-300 flex items-center justify-center mx-auto mb-3 transition shadow-sm">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
-                        </svg>
-                    </div>
-                    <p class="text-sm font-bold text-navy-900">Choose or drop receipt photos</p>
-                    <p class="text-xs text-slate-400 mt-1">Supports multiple bills • Auto-compressed for fast mobile scans</p>
-                </div>
+      <section class="card" aria-labelledby="hLeft">
+        <div class="card__head"><h3 id="hLeft" class="card__title card__title--sm">Left to split</h3><p id="remainingUnassignedText" class="mono left-amount">RM 0.00</p></div>
+        <div id="stackedAllocationBar" class="bar" role="img" aria-label="Share of the bill per person"></div>
+        <div id="step3LeftAction" class="left-action" hidden>
+          <p class="muted" id="step3LeftHint"></p>
+          <button type="button" class="btn btn--primary btn--small" data-action="split-unassigned">Split the rest equally</button>
+        </div>
+      </section>
 
-                <!-- Camera (phones and tablets) -->
-                <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)">
-                <button type="button" onclick="document.getElementById('cameraInput').click()"
-                    class="camera-only mt-3 w-full items-center justify-center gap-2 py-3.5 rounded-2xl bg-navy-900 active:bg-navy-800 text-white text-sm font-extrabold shadow-sm transition">
-                    📷 Take a photo
-                </button>
+      <div class="nav-row nav-row--split">
+        <button type="button" class="btn" data-action="go-step" data-step="2"><svg class="ico"><use href="#i-arrow-left"/></svg>Edit</button>
+        <button type="button" class="btn btn--primary btn--big grow" data-action="share"><svg class="ico"><use href="#i-share"/></svg>Share or copy for WhatsApp</button>
+      </div>
+    </section>
 
-                <!-- Multi-Receipt Queue & Scan Actions -->
-                <div id="receiptsQueueContainer" class="hidden mt-4 space-y-3">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Uploaded Receipts</span>
-                            <span id="receiptsCountBadge" class="px-2 py-0.5 rounded-full bg-slate-100 text-navy-900 text-[11px] font-bold">0</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button type="button" id="scanAllBtn" onclick="scanAllPendingReceipts()"
-                                class="hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm transition disabled:opacity-60">
-                                <svg id="scanAllBtnIcon" class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                                </svg>
-                                <svg id="scanAllBtnSpinner" class="hidden w-3.5 h-3.5 animate-spin text-amber-300" fill="none" viewBox="0 0 24 24">
-                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                                </svg>
-                                <span id="scanAllBtnText">Scan with AI</span>
-                            </button>
-                            <button type="button" onclick="document.getElementById('receiptFileInput').click()"
-                                class="inline-flex items-center gap-1 px-3 py-2.5 sm:py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold transition">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                                </svg>
-                                Add More
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Dynamic Receipt Cards List -->
-                    <div id="receiptsList" class="space-y-2.5"></div>
-                </div>
-
-                <!-- Scan Error Banner -->
-                <div id="scanErrorBanner" class="hidden mt-3 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex items-start gap-2.5">
-                    <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                    </svg>
-                    <div class="text-xs text-rose-800 flex-1 min-w-0 break-words">
-                        <p class="font-bold">Could not scan receipt</p>
-                        <p id="scanErrorDetail" class="mt-0.5 text-rose-700"></p>
-                    </div>
-                    <button type="button" onclick="hideScanError()" class="text-rose-400 hover:text-rose-700 text-xs font-bold px-1">✕</button>
-                </div>
-            </div>
-
-            <!-- Receipt Total Verification Banner -->
-            <div id="verificationBanner" class="hidden rounded-2xl p-3.5 sm:p-4 border flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <div id="verificationIcon" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"></div>
-                    <div class="min-w-0">
-                        <p id="verificationTitle" class="text-xs sm:text-sm font-extrabold"></p>
-                        <p id="verificationDetail" class="text-[11px] font-medium opacity-85"></p>
-                    </div>
-                </div>
-                <span id="verificationBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0"></span>
-            </div>
-
-            <!-- Merchant & Date Card (Fixed iOS Date Overflow) -->
-            <div class="fintech-card rounded-3xl p-4 sm:p-6 overflow-hidden">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="sm:col-span-2 min-w-0">
-                        <label for="merchantInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Merchant / Bill Name</label>
-                        <input type="text" id="merchantInput" placeholder="e.g. Taka Modern Izakaya"
-                            oninput="state.merchantName = this.value; renderHeroCard();"
-                            class="w-full min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                    </div>
-                    <div class="min-w-0 overflow-hidden">
-                        <label for="dateInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">Date</label>
-                        <input type="date" id="dateInput"
-                            onchange="state.date = this.value;"
-                            class="w-full min-w-0 max-w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Line Items Editor Card -->
-            <div class="fintech-card rounded-3xl p-4 sm:p-6">
-                <div class="flex items-center justify-between gap-2 mb-4">
-                    <div class="flex items-center gap-2">
-                        <h2 class="text-base sm:text-lg font-extrabold text-navy-900">Bill Items</h2>
-                        <span id="itemCountBadge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-navy-900 text-xs font-extrabold">0</span>
-                    </div>
-                    <button type="button" onclick="addEmptyItem()"
-                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-2 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs font-bold shadow-sm transition">
-                        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                        </svg>
-                        Add Item
-                    </button>
-                </div>
-
-                <!-- Column Headers (Desktop) -->
-                <div id="itemsHeaderRow" class="hidden sm:grid sm:grid-cols-12 gap-2.5 px-3 pb-2 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
-                    <div class="col-span-5">Item Name</div>
-                    <div class="col-span-2 text-center">Qty</div>
-                    <div class="col-span-3 text-right">Line Total</div>
-                    <div class="col-span-2 text-right">Actions</div>
-                </div>
-
-                <!-- Empty State -->
-                <div id="emptyItemsState" class="py-10 px-4 text-center rounded-2xl bg-slate-50 border border-dashed border-slate-200">
-                    <p class="text-sm font-bold text-slate-600">No items yet</p>
-                    <p class="text-xs text-slate-400 mt-1">Upload a receipt above, click <strong>Try Sample</strong>, or add items manually.</p>
-                </div>
-
-                <!-- Items List -->
-                <div id="itemsListContainer" class="space-y-2.5"></div>
-            </div>
-
-            <!-- Taxes, Service Charge, Discounts, Tip & Rounding -->
-            <div class="fintech-card rounded-3xl p-4 sm:p-6 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h2 class="text-base sm:text-lg font-extrabold text-navy-900">Charges &amp; Adjustments</h2>
-                    <label class="inline-flex items-center gap-2 px-3 py-2 sm:py-1.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
-                        <input type="checkbox" id="taxInclusiveToggle" onchange="toggleTaxInclusive(this.checked)"
-                            class="w-4 h-4 rounded accent-navy-900">
-                        <span class="text-xs font-bold text-slate-700">Tax Included in Prices</span>
-                    </label>
-                </div>
-
-                <!-- Tax-Inclusive Info Note -->
-                <div id="taxInclusiveNote" class="hidden p-3 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex items-center justify-between gap-2">
-                    <span id="taxInclusiveNoteText" class="font-semibold">Prices already include tax (MwSt/VAT/GST). Not added on top of subtotal.</span>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- Service Charge -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-navy-900">Service Charge</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="setQuickCharge('serviceCharge', 'percent', 10)"
-                                    class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-white hover:bg-navy-900 hover:text-white border border-slate-200 text-[11px] sm:text-[10px] font-extrabold text-slate-600 transition">10%</button>
-                                <button type="button" id="serviceChargeModeBtn" onclick="toggleChargeMode('serviceCharge')"
-                                    class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-slate-200 text-navy-900 text-[11px] sm:text-[10px] font-extrabold">%</button>
-                            </div>
-                        </div>
-                        <input type="number" inputmode="decimal" step="0.01" min="0" id="serviceChargeInput" value="0"
-                            oninput="updateChargeValue('serviceCharge', this.value)"
-                            class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                    </div>
-
-                    <!-- Tax / SST / VAT -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-navy-900">Tax (SST / GST / VAT)</span>
-                            <div class="flex items-center gap-1.5">
-                                <button type="button" onclick="setQuickCharge('tax', 'percent', 6)"
-                                    class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-white hover:bg-navy-900 hover:text-white border border-slate-200 text-[11px] sm:text-[10px] font-extrabold text-slate-600 transition">6%</button>
-                                <button type="button" onclick="setQuickCharge('tax', 'percent', 8)"
-                                    class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-white hover:bg-navy-900 hover:text-white border border-slate-200 text-[11px] sm:text-[10px] font-extrabold text-slate-600 transition">8%</button>
-                                <button type="button" id="taxModeBtn" onclick="toggleChargeMode('tax')"
-                                    class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-slate-200 text-navy-900 text-[11px] sm:text-[10px] font-extrabold">%</button>
-                            </div>
-                        </div>
-                        <input type="number" inputmode="decimal" step="0.01" min="0" id="taxInput" value="0"
-                            oninput="updateChargeValue('tax', this.value)"
-                            class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                    </div>
-
-                    <!-- Whole-Bill Discount -->
-                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold text-navy-900">Whole-Bill Discount (-)</span>
-                            <button type="button" id="discountModeBtn" onclick="toggleChargeMode('discount')"
-                                class="px-2.5 py-1 sm:py-0.5 rounded-lg bg-slate-200 text-navy-900 text-[11px] sm:text-[10px] font-extrabold">Amt</button>
-                        </div>
-                        <input type="number" inputmode="decimal" step="0.01" min="0" id="discountInput" value="0"
-                            oninput="updateChargeValue('discount', this.value)"
-                            class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-emerald-700 tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                    </div>
-
-                    <!-- Tip & Cash Rounding -->
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 min-w-0">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-xs font-extrabold text-navy-900 truncate">Tip</span>
-                                <button type="button" id="tipModeBtn" onclick="toggleChargeMode('tip')"
-                                    class="px-2 py-1 sm:py-0.5 rounded-lg bg-slate-200 text-navy-900 text-[11px] sm:text-[10px] font-extrabold shrink-0">Amt</button>
-                            </div>
-                            <input type="number" inputmode="decimal" step="0.01" min="0" id="tipInput" value="0"
-                                oninput="updateChargeValue('tip', this.value)"
-                                class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                        </div>
-
-                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 min-w-0">
-                            <div class="flex items-center justify-between gap-1">
-                                <span class="text-xs font-extrabold text-navy-900 truncate">Rounding</span>
-                                <button type="button" onclick="applyMalaysian5SenRounding()" title="Auto 5-sen cash rounding"
-                                    class="px-2 py-1 sm:py-0.5 rounded-lg bg-white hover:bg-navy-900 hover:text-white border border-slate-200 text-[11px] sm:text-[10px] font-extrabold text-slate-600 transition shrink-0">5-sen</button>
-                            </div>
-                            <input type="number" inputmode="decimal" step="0.01" id="roundingInput" value="0"
-                                oninput="updateRounding(this.value)"
-                                class="w-full px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-200 text-sm font-bold text-navy-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Live Totals Breakdown -->
-                <div class="pt-3 border-t border-slate-100 space-y-1.5 text-xs sm:text-sm">
-                    <div class="flex justify-between text-slate-500 font-medium">
-                        <span>Items Subtotal</span>
-                        <span id="summarySubtotal" class="font-bold text-navy-900 tabular-nums">RM 0.00</span>
-                    </div>
-                    <div id="rowDiscount" class="hidden flex justify-between text-emerald-600 font-medium">
-                        <span>Discount</span>
-                        <span id="summaryDiscount" class="font-bold tabular-nums">-RM 0.00</span>
-                    </div>
-                    <div id="rowService" class="hidden flex justify-between text-slate-500 font-medium">
-                        <span>Service Charge</span>
-                        <span id="summaryService" class="font-bold text-navy-900 tabular-nums">RM 0.00</span>
-                    </div>
-                    <div id="rowTax" class="hidden flex justify-between text-slate-500 font-medium">
-                        <span>Tax</span>
-                        <span id="summaryTax" class="font-bold text-navy-900 tabular-nums">RM 0.00</span>
-                    </div>
-                    <div id="rowTip" class="hidden flex justify-between text-slate-500 font-medium">
-                        <span>Tip</span>
-                        <span id="summaryTip" class="font-bold text-navy-900 tabular-nums">RM 0.00</span>
-                    </div>
-                    <div id="rowRounding" class="hidden flex justify-between text-slate-500 font-medium">
-                        <span>Rounding Adj</span>
-                        <span id="summaryRounding" class="font-bold text-navy-900 tabular-nums">RM 0.00</span>
-                    </div>
-                    <div class="flex justify-between items-baseline pt-2 border-t border-slate-100">
-                        <span class="font-extrabold text-navy-900">Grand Total</span>
-                        <span id="summaryGrandTotal" class="font-display text-lg sm:text-xl font-extrabold text-navy-900 tabular-nums">RM 0.00</span>
-                    </div>
-                </div>
-
-                <button type="button" onclick="goToStep(2)"
-                    class="w-full py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-md transition flex items-center justify-center gap-2">
-                    <span>CONTINUE TO ASSIGN PEOPLE</span>
-                    <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </button>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- STEP 2: SPLIT WITH FRIENDS & ASSIGN ITEMS  -->
-        <!-- ========================================== -->
-        <section id="step2Section" class="hidden space-y-4 sm:space-y-5">
-            <!-- Split With Strip (Cute Animal Avatars) -->
-            <div class="fintech-card rounded-3xl p-4 sm:p-6">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-extrabold text-navy-900">Split With</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Tap any animal avatar to switch its cute animal!</p>
-                    </div>
-                    <span id="peopleCountBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-navy-900 text-xs font-extrabold shrink-0">1 person</span>
-                </div>
-
-                <!-- Wrapping Avatar Strip with top/side padding so delete X never clips -->
-                <div id="peopleStrip" class="flex flex-wrap items-start gap-3 pt-3 pb-2 px-1"></div>
-
-                <!-- Add Friend Form -->
-                <form onsubmit="addPerson(event)" class="mt-3 flex items-center gap-2">
-                    <input type="text" id="newPersonName" placeholder="Add friend's name"
-                        class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-                    <button type="submit"
-                        class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm transition shrink-0">
-                        + Add
-                    </button>
-                </form>
-            </div>
-
-            <!-- Unassigned Items Warning Banner -->
-            <div id="unassignedBanner" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-amber-200/80 text-amber-900 flex items-center justify-center font-extrabold text-sm shrink-0">!</div>
-                    <div>
-                        <p id="unassignedBannerText" class="text-xs sm:text-sm font-extrabold text-amber-950">Some items aren't assigned yet</p>
-                        <p class="text-[11px] font-medium text-amber-800">Tap names below or split remaining items equally.</p>
-                    </div>
-                </div>
-                <button type="button" onclick="splitUnassignedEqually()"
-                    class="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-navy-950 text-xs font-extrabold shadow-sm transition">
-                    Split Unassigned Equally
-                </button>
-            </div>
-
-            <!-- Item Assignment Cards -->
-            <div id="assignItemsContainer" class="space-y-3"></div>
-
-            <!-- Bottom Navigation -->
-            <div class="flex items-center gap-2.5 sm:gap-3 pt-1">
-                <button type="button" onclick="goToStep(1)"
-                    class="px-4 sm:px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-100 border border-slate-200 text-navy-900 text-sm font-extrabold transition shrink-0">
-                    Back
-                </button>
-                <button type="button" onclick="goToStep(3)"
-                    class="flex-1 py-3.5 px-3 rounded-2xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-md transition flex items-center justify-center gap-2">
-                    <span>VIEW SPLIT SUMMARY</span>
-                    <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
-                    </svg>
-                </button>
-            </div>
-        </section>
-
-        <!-- ========================================== -->
-        <!-- STEP 3: SIGNATURE SPLIT SUMMARY & SHARE    -->
-        <!-- ========================================== -->
-        <section id="step3Section" class="hidden space-y-4 sm:space-y-5">
-            <!-- Summary Header Card (Merchant + Total + Overlapping Avatar Stack) -->
-            <div class="fintech-card rounded-3xl p-4 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                    <div class="flex items-center gap-2.5 min-w-0">
-                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/>
-                            </svg>
-                        </div>
-                        <div class="min-w-0">
-                            <h2 id="summaryMerchantTitle" class="text-sm sm:text-base font-extrabold text-navy-900 truncate">Receipt Split</h2>
-                            <p id="summaryDateText" class="text-[11px] font-semibold text-slate-400"></p>
-                        </div>
-                    </div>
-                    <span id="summaryReceiptsPill" class="hidden px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-extrabold shrink-0"></span>
-                </div>
-
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <p class="text-xs font-semibold text-slate-400">Total Bill</p>
-                        <p id="step3TotalBill" class="font-display text-3xl font-extrabold text-navy-900 tabular-nums mt-0.5">RM 0.00</p>
-                    </div>
-                    <div id="summaryAvatarStack" class="flex items-center -space-x-2.5"></div>
-                </div>
-
-                <!-- Payer & Extra Charges Mode Controls -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <label for="payerSelect" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Who Paid the Bill?</label>
-                        <select id="payerSelect" onchange="state.payerId = this.value; renderStep3();"
-                            class="w-full bg-transparent text-sm font-extrabold text-navy-900 focus:outline-none cursor-pointer"></select>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80">
-                        <span class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Tax / Service / Rounding Split</span>
-                        <div class="grid grid-cols-2 gap-1 p-0.5 rounded-xl bg-slate-200/70">
-                            <button type="button" id="modePropBtn" onclick="setExtraSplitMode('proportional')"
-                                class="py-1.5 sm:py-1 rounded-lg text-xs font-extrabold transition">Proportional</button>
-                            <button type="button" id="modeEqualBtn" onclick="setExtraSplitMode('equal')"
-                                class="py-1.5 sm:py-1 rounded-lg text-xs font-extrabold transition">Equal</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Per-Person Breakdown Cards (With Signature Colored Progress Bars) -->
-            <div id="personSummaryCards" class="space-y-3"></div>
-
-            <!-- Stacked Multi-Color Allocation Bar & Confirm CTA -->
-            <div class="fintech-card rounded-3xl p-4 sm:p-6 space-y-4">
-                <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
-                    <span class="font-bold text-slate-500">Remaining Unassigned</span>
-                    <span id="remainingUnassignedText" class="font-extrabold text-navy-900 tabular-nums">RM 0.00 Left</span>
-                </div>
-
-                <!-- Stacked Multi-Color Progress Bar -->
-                <div id="stackedAllocationBar" class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex"></div>
-
-                <div class="flex items-center gap-2.5 sm:gap-3 pt-1">
-                    <button type="button" onclick="goToStep(2)"
-                        class="px-4 sm:px-5 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-sm font-extrabold transition shrink-0">
-                        Edit
-                    </button>
-                    <button type="button" onclick="copyWhatsAppSummary()"
-                        class="flex-1 py-3.5 px-3 sm:px-4 rounded-2xl bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white text-xs sm:text-sm font-extrabold tracking-wide shadow-md transition flex items-center justify-center gap-2">
-                        <svg class="w-4 h-4 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
-                        </svg>
-                        <span class="truncate">SHARE / COPY FOR WHATSAPP</span>
-                    </button>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Subtle Brand Footer -->
-    <footer class="max-w-3xl mx-auto px-4 pt-6 pb-2 text-center">
-        <p class="text-xs font-medium text-slate-400">
-            &copy; 2026 KiraSplit &bull; Crafted by <span class="font-bold text-navy-900/80">anisvelle</span>
-        </p>
+    <footer class="foot">
+      <p class="foot__copy">&copy; 2027 anisvelle</p>
+      <p class="foot__meta faint mono" id="footVersion">Version 2.0.0 &middot; Updated 29 Dec 2026</p>
+      <nav class="foot__links" aria-label="Footer">
+        <button type="button" class="btn btn--text" data-action="open-updates">Updates and roadmap</button>
+        <button type="button" class="btn btn--text" data-action="open-apikey">Use my own Gemini key</button>
+      </nav>
     </footer>
+  </main>
 
-    <!-- Custom Reset Confirmation Modal (No browser confirm()) -->
-    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-navy-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
-            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
-            </div>
-            <div>
-                <h3 class="text-lg font-extrabold text-navy-900">Clear all receipts?</h3>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1">This will remove all uploaded receipts, items, and charges so you can start a fresh split. Your friends list will stay saved.</p>
-            </div>
-            <div class="flex items-center gap-2.5 pt-1">
-                <button type="button" onclick="closeResetModal()"
-                    class="flex-1 py-3 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-sm font-bold transition">Cancel</button>
-                <button type="button" onclick="confirmReset()"
-                    class="flex-1 py-3 sm:py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold shadow-sm transition">Yes, Clear</button>
-            </div>
-        </div>
+  <!-- Desktop ledger -->
+  <aside class="ledger" aria-label="Bill ledger">
+    <div class="card card--paper ledger__paper" data-ledger-body></div>
+  </aside>
+</div>
+
+<!-- Mobile: left-to-split strip. The step tabs (nav.steps) are fixed to the bottom on small screens. -->
+<button type="button" class="leftbar" id="leftBar" data-action="open-ledger" aria-label="Open the bill ledger">
+  <span class="leftbar__l"><span class="eyebrow">Left to split</span><span class="leftbar__amt mono" id="leftBarAmount">RM 0.00</span></span>
+  <span class="leftbar__r faint mono" id="leftBarTotal">Total RM 0.00</span>
+  <svg class="ico"><use href="#i-chevron"/></svg>
+</button>
+
+<!-- Dialogs -->
+<dialog id="ledgerDialog" class="dlg dlg--sheet" aria-labelledby="ledgerDlgTitle">
+  <div class="dlg__bar"><h2 id="ledgerDlgTitle" class="dlg__title">Bill ledger</h2><button type="button" class="btn btn--icon btn--text" data-action="close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="dlg__body" data-ledger-body></div>
+</dialog>
+
+<dialog id="resetModal" class="dlg" aria-labelledby="resetTitle">
+  <div class="dlg__bar"><h2 id="resetTitle" class="dlg__title">Start a new split?</h2></div>
+  <div class="dlg__body">
+    <p>This clears the receipts, items and charges so you can begin again. Your friends list stays.</p>
+  </div>
+  <div class="dlg__foot"><button type="button" class="btn" data-action="close">Keep working</button><button type="button" class="btn btn--danger" data-action="confirm-reset">Clear everything</button></div>
+</dialog>
+
+<dialog id="apiKeyModal" class="dlg" aria-labelledby="apiKeyTitle">
+  <div class="dlg__bar"><h2 id="apiKeyTitle" class="dlg__title">Your own Gemini key</h2><button type="button" class="btn btn--icon btn--text" data-action="close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="dlg__body stack-y">
+    <p class="muted">Scanning already works for everyone through this site's server. Add a key only if you want this device to call Google directly. It is stored in this browser only.</p>
+    <div class="field"><label class="field__label" for="geminiApiKeyInput">API key</label><input type="password" id="geminiApiKeyInput" class="input" placeholder="Paste key" autocomplete="off"></div>
+  </div>
+  <div class="dlg__foot"><button type="button" class="btn" data-action="clear-apikey">Clear</button><button type="button" class="btn btn--primary" data-action="save-apikey">Save key</button></div>
+</dialog>
+
+<dialog id="accentDialog" class="dlg" aria-labelledby="accentTitle">
+  <div class="dlg__bar"><h2 id="accentTitle" class="dlg__title">Accent colour</h2><button type="button" class="btn btn--icon btn--text" data-action="close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="dlg__body stack-y">
+    <p class="muted">Pick the highlight colour used for buttons, links and totals. Text colours adjust themselves so everything stays readable.</p>
+    <div id="accentSwatches" class="swatches" role="group" aria-label="Preset colours"></div>
+    <div class="accent-custom">
+      <div class="field"><label class="field__label" for="accentPicker">Custom colour</label><input type="color" id="accentPicker" class="colorpick" value="#c4360f"></div>
+      <div class="field grow"><label class="field__label" for="accentHex">Hex value</label><input type="text" id="accentHex" class="input mono" value="#C4360F" maxlength="7" autocomplete="off" spellcheck="false" inputmode="text"></div>
+    </div>
+    <div class="accent-preview" aria-hidden="true"><span class="btn btn--primary">Button</span><span class="accent-preview__link">Link text</span><span class="tag tag--accent">Tag</span></div>
+    <p id="accentSyncNote" class="faint" hidden></p>
+  </div>
+  <div class="dlg__foot"><button type="button" class="btn" data-action="reset-accent">Reset to default</button><button type="button" class="btn btn--primary" data-action="close">Done</button></div>
+</dialog>
+
+<dialog id="authDialog" class="dlg" aria-labelledby="authTitle">
+  <div class="dlg__bar"><h2 id="authTitle" class="dlg__title">Sign in</h2><button type="button" class="btn btn--icon btn--text" data-action="close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="dlg__body stack-y" id="authSignedOut">
+    <p class="muted">No password to remember. Get a one-tap link by email, or use your fingerprint or face once you have set up a passkey. Signing in syncs your accent colour and your in-progress split across devices.</p>
+    <form id="magicForm" class="stack-y" data-submit="email-link" novalidate>
+      <div class="field"><label class="field__label" for="authEmail">Email address</label><input type="email" id="authEmail" class="input" placeholder="you@example.com" autocomplete="username webauthn" inputmode="email" required></div>
+      <button type="submit" class="btn btn--primary btn--block" id="magicBtn"><svg class="ico"><use href="#i-mail"/></svg>Email me a sign-in link</button>
+    </form>
+    <p class="or mono faint"><span>or</span></p>
+    <button type="button" class="btn btn--block" id="passkeySignInBtn" data-action="passkey-signin"><svg class="ico"><use href="#i-fingerprint"/></svg>Sign in with a passkey</button>
+    <p id="authStatus" class="authstatus" role="status" aria-live="polite" hidden></p>
+  </div>
+  <div class="dlg__body stack-y" id="authSignedIn" hidden>
+    <div class="acct">
+      <span class="acct__avatar display" id="acctAvatar">A</span>
+      <div><p class="acct__email" id="acctEmail"></p><p class="faint" id="acctMeta"></p></div>
+    </div>
+    <div class="stack-y">
+      <button type="button" class="btn btn--block" id="addPasskeyBtn" data-action="add-passkey"><svg class="ico"><use href="#i-fingerprint"/></svg>Add a passkey on this device</button>
+      <ul id="passkeyList" class="passkeys"></ul>
+    </div>
+    <p id="authStatus2" class="authstatus" role="status" aria-live="polite" hidden></p>
+  </div>
+  <div class="dlg__foot" id="authFootIn" hidden>
+    <button type="button" class="btn btn--danger btn--small" data-action="delete-account"><svg class="ico"><use href="#i-trash"/></svg>Delete account</button>
+    <button type="button" class="btn" data-action="sign-out"><svg class="ico"><use href="#i-logout"/></svg>Sign out</button>
+  </div>
+</dialog>
+
+<dialog id="updatesDialog" class="dlg dlg--wide" aria-labelledby="updatesTitle">
+  <div class="dlg__bar"><h2 id="updatesTitle" class="dlg__title">Updates and roadmap</h2><button type="button" class="btn btn--icon btn--text" data-action="close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+  <div class="dlg__body stack-y">
+    <div class="pulse">
+      <span class="pulse__dot" aria-hidden="true"></span>
+      <p><strong>Actively maintained.</strong> <span id="updatesVersion" class="mono">Version 2.0.0</span> <span class="faint" id="updatesDate"></span></p>
     </div>
 
-    <!-- Gemini API Key Modal (Optional Fallback) -->
-    <div id="apiKeyModal" class="hidden fixed inset-0 z-50 bg-navy-950/50 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-            <div class="flex items-center justify-between gap-2">
-                <h3 class="text-lg font-extrabold text-navy-900">Your Own Gemini Key (Optional)</h3>
-                <button type="button" onclick="closeApiKeyModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-400 hover:text-navy-900 text-sm font-bold flex items-center justify-center">✕</button>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-500">
-                Scanning already works for everyone through the app's server. Only add a key here if you want this device to call Google directly with your own key.
-            </p>
-            <div>
-                <label for="geminiApiKeyInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-1.5">API Key</label>
-                <input type="password" id="geminiApiKeyInput" placeholder="AQ...."
-                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-navy-900/20">
-            </div>
-            <div class="flex items-center gap-2.5 pt-1">
-                <button type="button" onclick="clearSavedApiKey()"
-                    class="px-4 py-3 sm:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition">Clear</button>
-                <button type="button" onclick="saveApiKey()"
-                    class="flex-1 py-3 sm:py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition">Save Key</button>
-            </div>
-        </div>
-    </div>
+    <section aria-labelledby="hShipped">
+      <h3 id="hShipped" class="dlg__h">Recently shipped</h3>
+      <ol id="changelog" class="changelog"></ol>
+    </section>
 
-    <!-- Floating Toast Notification (Safe-area aware for iPhone bottom bar) -->
-    <div id="toast" class="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-50 max-w-[calc(100vw-2rem)] pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
-        <div class="px-4 py-2.5 rounded-2xl bg-navy-900 text-white text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-            <span id="toastText" class="truncate">Copied!</span>
-        </div>
-    </div>
+    <section aria-labelledby="hVote">
+      <div class="dlg__hrow"><h3 id="hVote" class="dlg__h">Vote for what comes next</h3></div>
+      <p class="muted">One vote per idea. Tap again to take it back. The most wanted ideas are built first.</p>
+      <div class="search votes-search">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <input type="search" id="votesFilter" class="input" placeholder="Filter ideas" aria-label="Filter ideas" autocomplete="off" spellcheck="false">
+      </div>
+      <ul id="roadmap" class="roadmap"></ul>
+      <p id="roadmapNoMatch" class="empty muted" hidden>No ideas match that filter.</p>
+      <p id="voteNote" class="faint" hidden></p>
+      <p class="muted">Have another idea? <a href="https://github.com/anisvelle/kirasplit/issues/new" rel="noopener noreferrer" target="_blank">Suggest it on GitHub</a>.</p>
+    </section>
+  </div>
+</dialog>
 
-    <script src="assets/js/app.js?v=1" defer></script>
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"><span id="toastText"></span></div>
+
+<noscript><p class="noscript">Kira Split needs JavaScript to read receipts and calculate the split. Please turn it on and reload.</p></noscript>
 </body>
 </html>
