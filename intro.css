@@ -1,0 +1,47 @@
+/*
+  Intro: a bill total counts up, a line cuts the word in two, the halves part to
+  "Kira Split", and the counter runs down to 0.00. Phases are classes set by intro.js.
+*/
+.intro {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  background: var(--paper); color: var(--ink); cursor: pointer;
+  transition: opacity 0.5s var(--ease), translate 0.7s var(--ease);
+}
+.intro.is-leaving { opacity: 0; translate: 0 -4%; pointer-events: none; }
+.intro__stage { display: grid; justify-items: center; gap: 0.6rem; padding: 1.5rem; text-align: center; max-width: 100%; }
+.intro__label { font-size: var(--fs-small); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-soft); min-height: 1.5em; }
+.intro__amount { font-size: clamp(2.75rem, 13vw, 5.25rem); line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; transition: color 0.3s var(--ease); }
+.intro__word {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  margin-top: 0.75rem; font-size: clamp(3.75rem, 20vw, 9rem); line-height: 0.95; font-stretch: 78%; font-weight: 700;
+}
+.intro__half { display: inline-block; }
+.intro__half--r { color: var(--accent-text); }
+.intro__cut { position: relative; width: 0; height: 1em; transition: width 0.7s var(--ease); }
+.intro__cut::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 0; translate: -50% -50%;
+  background: var(--ink); border-radius: 2px; transition: height 0.4s var(--ease), opacity 0.4s var(--ease);
+}
+.intro__tag { margin-top: 0.75rem; font-size: var(--fs-lead); color: var(--ink-soft); opacity: 0; translate: 0 0.5rem; transition: opacity 0.5s var(--ease), translate 0.5s var(--ease); }
+.intro__skip { position: absolute; bottom: calc(1.5rem + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: var(--fs-small); color: var(--ink-faint); }
+
+/* phase 2: a line slices through the word */
+.intro.is-cut .intro__cut::before { height: 120%; }
+.intro.is-cut .intro__amount { color: var(--ink-faint); }
+/* phase 3: the halves part, the total runs down to zero */
+.intro.is-split .intro__cut { width: 0.3em; }
+.intro.is-split .intro__cut::before { opacity: 0; }
+.intro.is-split .intro__amount { color: var(--accent-text); }
+.intro.is-split .intro__tag { opacity: 1; translate: 0 0; }
+
+.intro__half { animation: none; }
+.intro.is-count .intro__half { animation: settle 0.8s var(--ease) both; }
+.intro.is-count .intro__half--r { animation-delay: 0.08s; }
+@keyframes settle { from { opacity: 0; translate: 0 0.25em; } to { opacity: 1; translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__cut, .intro__cut::before, .intro__tag { transition: none; }
+}
+
+/* returning visitors in the same session skip it (boot.js sets this class) */
+.skip-intro .intro { display: none; }

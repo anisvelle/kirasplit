@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "updated": "2026-12-29",
+  "releases": [
+    {
+      "version": "2.0.0",
+      "date": "2026-12-29",
+      "title": "A new look, sign-in without passwords and a split that ends at 0.00",
+      "notes": [
+        "Redesigned interface with larger, easier-to-read text and a new typeface.",
+        "Choose your own accent colour. It is remembered on this device and on your account.",
+        "Continue where you left off: the app remembers your step, scroll position and bill.",
+        "Passwordless sign-in with one-tap email links or a passkey (fingerprint, face or device PIN).",
+        "Left to split counter that runs down to exactly 0.00, with cent-exact rounding between people.",
+        "Instant filtering of items and names while you type.",
+        "Stricter security: content security policy and no inline scripts.",
+        "New intro animation, and the cute animal avatars stay."
+      ]
+    },
+    {
+      "version": "1.2.0",
+      "date": "2026-12-19",
+      "title": "Faster page and tidier code",
+      "notes": [
+        "Styles compiled once instead of in the browser, which removes the development warning.",
+        "Code split into separate HTML, CSS and JavaScript files.",
+        "New tab title and butterfly tab icon."
+      ]
+    },
+    {
+      "version": "1.1.0",
+      "date": "2026-12-18",
+      "title": "Animated intro",
+      "notes": [
+        "Added an animated opening screen where the name splits into Kira Split."
+      ]
+    }
+  ],
+  "ideas": [
+    { "id": "dark-mode", "title": "Dark mode", "desc": "A dark colour scheme for evenings, following your device setting.", "status": "Under consideration" },
+    { "id": "export-image", "title": "Save the split as an image", "desc": "Download a clean picture of the summary to post in a group chat.", "status": "Under consideration" },
+    { "id": "saved-groups", "title": "Saved groups of friends", "desc": "Keep your usual dining crew so you do not retype names.", "status": "Under consideration" },
+    { "id": "pay-qr", "title": "Payment QR codes", "desc": "Show each person a QR code to pay what they owe.", "status": "Under consideration" },
+    { "id": "history", "title": "History of past splits", "desc": "Look back at earlier bills and who owed what.", "status": "Under consideration" },
+    { "id": "offline", "title": "Installable and offline", "desc": "Add to your home screen and edit a bill without a connection.", "status": "Under consideration" },
+    { "id": "languages", "title": "More languages", "desc": "Bahasa Malaysia and Chinese interface.", "status": "Under consideration" },
+    { "id": "per-person-tip", "title": "Tip per person", "desc": "Let each person choose their own tip percentage.", "status": "Under consideration" }
+  ]
+}

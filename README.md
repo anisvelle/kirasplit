@@ -1,6 +1,6 @@
 # Kira Split
 
-Photograph a receipt, let AI read it and split the bill down to exactly 0.00.
+Photograph a receipt, let AI read it, and split the bill down to exactly 0.00.
 Static site plus Cloudflare Pages Functions. No build step.
 
 ## Folder map
